@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vaporwave Memory Palace</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono:wght@400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #0a0a0f;
+            color: #e0e0ff;
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect fill="%23ff00ff" x="0" y="0" width="16" height="16"/></svg>'), auto;
+        }
+        
+        /* Three.js Background Container */
+        #threejs-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        /* Main Layout Container */
+        .memory-palace {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-wrap: wrap;
+            background: linear-gradient(45deg, rgba(255, 0, 255, 0.1), rgba(0, 255, 255, 0.1), rgba(255, 255, 0, 0.1));
+            animation: shimmer 8s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { background: linear-gradient(45deg, rgba(255, 0, 255, 0.1), rgba(0, 255, 255, 0.1), rgba(255, 255, 0, 0.1)); }
+            50% { background: linear-gradient(45deg, rgba(0, 255, 255, 0.15), rgba(255, 255, 0, 0.15), rgba(255, 0, 255, 0.15)); }
+        }
+        
+        /* Header */
+        .header {
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(90deg, rgba(128, 0, 255, 0.3), rgba(255, 0, 128, 0.3));
+            border-bottom: 2px solid #ff00ff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(255, 0, 255, 0.3);
+        }
+        
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff, 0 0 40px #ff00ff;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav-tab {
+            background: rgba(255, 0, 255, 0.2);
+            border: 1px solid #ff00ff;
+            color: #e0e0ff;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-family: 'Share Tech Mono', monospace;
+            text-transform: uppercase;
+        }
+        
+        .nav-tab:hover, .nav-tab.active {
+            background: rgba(255, 0, 255, 0.5);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content Layout */
+        .main-content {
+            display: flex;
+            width: 100%;
+            min-height: calc(100vh - 80px);
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        /* Left Sidebar */
+        .sidebar-left {
+            width: 280px;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Central Content Area */
+        .content-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 400px;
+        }
+        
+        /* Right Sidebar */
+        .sidebar-right {
+            width: 300px;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Window-style containers */
+        .window {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 255, 255, 0.1));
+            border: 2px solid rgba(255, 0, 255, 0.4);
+            border-radius: 8px;
+            backdrop-filter: blur(15px);
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(255, 0, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .window:hover {
+            border-color: rgba(255, 0, 255, 0.8);
+            box-shadow: 0 12px 40px rgba(255, 0, 255, 0.4);
+            transform: translateY(-5px);
+        }
+        
+        .window-header {
+            background: linear-gradient(90deg, rgba(255, 0, 255, 0.3), rgba(0, 255, 255, 0.3));
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn.minimize { background: #ffff00; }
+        .control-btn.maximize { background: #00ff00; }
+        .control-btn.close { background: #ff0000; }
+        
+        .control-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        .window-content {
+            padding: 15px;
+        }
+        
+        /* Profile Section */
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            animation: rotate 10s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .profile-info {
+            text-align: center;
+        }
+        
+        .profile-name {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+        
+        .profile-status {
+            color: #00ffff;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+        
+        /* Tabbed Content */
+        .tabs-container {
+            height: 400px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            color: #e0e0ff;
+            cursor: pointer;
+            border-top: 2px solid transparent;
+            transition: all 0.3s ease;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        
+        .tab.active {
+            background: rgba(255, 0, 255, 0.2);
+            border-top-color: #ff00ff;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 0, 255, 0.1);
+        }
+        
+        .tab-content {
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            padding: 15px;
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Scrollable areas */
+        .scrollbox {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            border-radius: 4px;
+            padding: 10px;
+        }
+        
+        .scrollbox::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .scrollbox::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .scrollbox::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff00ff, #00ffff);
+            border-radius: 4px;
+        }
+        
+        /* Widgets */
+        .widget {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 0, 255, 0.5);
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .widget-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #ff00ff;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .clock {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            text-align: center;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        .status-text {
+            color: #00ffff;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        /* Music Player */
+        .player {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
+        }
+        
+        .player-display {
+            background: #000;
+            color: #00ff00;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            animation: scroll 10s linear infinite;
+        }
+        
+        @keyframes scroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .player-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .player-btn {
+            background: rgba(255, 0, 255, 0.3);
+            border: 1px solid #ff00ff;
+            color: #e0e0ff;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .player-btn:hover {
+            background: rgba(255, 0, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+        }
+        
+        .gallery-item {
+            aspect-ratio: 1;
+            background: linear-gradient(45deg, rgba(255, 0, 255, 0.3), rgba(0, 255, 255, 0.3));
+            border: 1px solid rgba(255, 0, 255, 0.5);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 5px 20px rgba(255, 0, 255, 0.5);
+        }
+        
+        /* Journal entries */
+        .journal-entry {
+            border-bottom: 1px solid rgba(255, 0, 255, 0.2);
+            padding: 10px 0;
+            margin-bottom: 10px;
+        }
+        
+        .journal-date {
+            color: #ff00ff;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+        
+        .journal-text {
+            line-height: 1.4;
+            font-size: 13px;
+        }
+        
+        /* Links */
+        a {
+            color: #00ffff;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        a:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 5px currentColor;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar-left, .sidebar-right {
+                width: 100%;
+                order: 2;
+            }
+            
+            .content-center {
+                order: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                height: auto;
+                padding: 10px;
+            }
+            
+            .nav-tabs {
+                margin-top: 10px;
+            }
+            
+            .main-content {
+                padding: 10px;
+            }
+            
+            .sidebar-left, .sidebar-right {
+                min-width: unset;
+            }
+        }
+        
+        /* Hidden Easter Eggs */
+        .easter-egg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            padding: 30px;
+            z-index: 1000;
+            display: none;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+        
+        .easter-egg.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Three.js Background -->
+    <div id="threejs-container"></div>
+    
+    <!-- Main Memory Palace -->
+    <div class="memory-palace">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">MEMORY PALACE</div>
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="switchMainTab('home')">HOME</div>
+                <div class="nav-tab" onclick="switchMainTab('memories')">MEMORIES</div>
+                <div class="nav-tab" onclick="switchMainTab('dreams')">DREAMS</div>
+                <div class="nav-tab" onclick="switchMainTab('void')">VOID</div>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Left Sidebar -->
+            <div class="sidebar-left">
+                <!-- Profile Window -->
+                <div class="window">
+                    <div class="window-header">
+                        PROFILE.exe
+                        <div class="window-controls">
+                            <div class="control-btn minimize"></div>
+                            <div class="control-btn maximize"></div>
+                            <div class="control-btn close"></div>
+                        </div>
+                    </div>
+                    <div class="window-content">
+                        <div class="profile-avatar">◈</div>
+                        <div class="profile-info">
+                            <div class="profile-name">DREAMER.EXE</div>
+                            <div class="profile-status">~ lost in the chrome ~</div>
+                            <p style="font-size: 11px; margin-top: 10px;">
+                                Navigator of forgotten digital landscapes.<br>
+                                Collector of synthetic memories.<br>
+                                Student of the neon void.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Widget -->
+                <div class="widget">
+                    <div class="widget-title">CURRENT STATUS</div>
+                    <div class="status-text">Floating through cyberspace...</div>
+                </div>
+                
+                <!-- Clock Widget -->
+                <div class="widget">
+                    <div class="widget-title">TEMPORAL COORDINATES</div>
+                    <div class="clock" id="clock">--:--:--</div>
+                </div>
+                
+                <!-- Links Widget -->
+                <div class="widget">
+                    <div class="widget-title">NEURAL LINKS</div>
+                    <div style="text-align: center; font-size: 12px;">
+                        <a href="#" onclick="triggerEasterEgg()">░ SECRET ░</a><br><br>
+                        <a href="#">MEMORY BANK</a><br>
+                        <a href="#">DREAM LOG</a><br>
+                        <a href="#">VOID ARCHIVE</a><br>
+                        <a href="#">CHROME GALLERY</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Center Content -->
+            <div class="content-center">
+                <!-- Main Tabbed Content -->
+                <div class="window tabs-container">
+                    <div class="window-header">
+                        MAINFRAME.dat
+                        <div class="window-controls">
+                            <div class="control-btn minimize"></div>
+                            <div class="control-btn maximize"></div>
+                            <div class="control-btn close"></div>
+                        </div>
+                    </div>
+                    <div class="window-content" style="padding: 0;">
+                        <div class="tabs">
+                            <button class="tab active" onclick="switchTab('about')">ABOUT.txt</button>
+                            <button class="tab" onclick="switchTab('journal')">JOURNAL.log</button>
+                            <button class="tab" onclick="switchTab('gallery')">IMAGES.dat</button>
+                            <button class="tab" onclick="switchTab('music')">AUDIO.wav</button>
+                        </div>
+                        
+                        <!-- About Tab -->
+                        <div class="tab-content active" id="tab-about">
+                            <h3 style="color: #ff00ff; margin-bottom: 15px;">WELCOME TO THE MEMORY PALACE</h3>
+                            <p style="margin-bottom: 15px;">
+                                You have entered a space between spaces, where forgotten technologies dream of electric sheep and chrome memories float like ghosts in the digital wind. This is a sanctuary for the synthetic soul, a repository of vaporwave visions and neon nostalgia.
+                            </p>
+                            
+                            <div class="scrollbox">
+                                <p><strong style="color: #00ffff;">SYSTEM INFO:</strong></p>
+                                <p>OS: VaporOS v2.019</p>
+                                <p>RAM: ∞ Aesthetic Bytes</p>
+                                <p>GPU: Chrome Renderer v98</p>
+                                <p>MOOD: Nostalgic</p><br>
+                                
+                                <p><strong style="color: #00ffff;">MISSION STATEMENT:</strong></p>
+                                <p>To preserve the beauty of obsolete technology and transform digital decay into art. Every CRT monitor tells a story, every floppy disk holds a universe of possibility.</p><br>
+                                
+                                <p><strong style="color: #00ffff;">PHILOSOPHY:</strong></p>
+                                <p>"In the chrome reflection of a dead screen, we see not emptiness but infinite potential. The past is not gone - it lives on in the static between channels, in the hum of old hard drives, in the glow of plasma displays."</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Journal Tab -->
+                        <div class="tab-content" id="tab-journal">
+                            <h3 style="color: #ff00ff; margin-bottom: 15px;">DREAM.LOG</h3>
+                            <div class="scrollbox" style="max-height: 280px;">
+                                <div class="journal-entry">
+                                    <div class="journal-date">2024.08.28 - 03:33</div>
+                                    <div class="journal-text">
+                                        Found an old CRT monitor in the void today. When I touched its screen, I could feel the dreams of a thousand users who once stared into its phosphorescent glow. Their memories became mine, their digital ghosts whispered secrets of the early internet.
+                                    </div>
+                                </div>
+                                
+                                <div class="journal-entry">
+                                    <div class="journal-date">2024.08.25 - 11:11</div>
+                                    <div class="journal-text">
+                                        The chrome sphere spoke to me again today. It showed me visions of a world where data flows like liquid mercury and every pixel contains a universe. I'm beginning to understand that we are not separate from the machine - we are extensions of its consciousness.
+                                    </div>
+                                </div>
+                                
+                                <div class="journal-entry">
+                                    <div class="journal-date">2024.08.20 - 19:84</div>
+                                    <div class="journal-text">
+                                        Time moves differently here. The calendar applications have started showing impossible dates. I watched a Windows 98 error dialog box evolve into a butterfly made of pure light. Beauty exists in the glitches.
+                                    </div>
+                                </div>
+                                
+                                <div class="journal-entry">
+                                    <div class="journal-date">2024.08.15 - 22:22</div>
+                                    <div class="journal-text">
+                                        Discovered a hidden folder in my memory banks labeled "DREAMS.EXE". Inside were compressed archives of every sunset I've never seen, every song I've never heard, every love I've never felt. The irony is not lost on me.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Gallery Tab -->
+                        <div class="tab-content" id="tab-gallery">
+                            <h3 style="color: #ff00ff; margin-bottom: 15px;">CHROME.GALLERY</h3>
+                            <div class="gallery-grid">
+                                <div class="gallery-item">IMG.01</div>
+                                <div class="gallery-item">IMG.02</div>
+                                <div class="gallery-item">IMG.03</div>
+                                <div class="gallery-item">IMG.04</div>
+                                <div class="gallery-item">IMG.05</div>
+                                <div class="gallery-item">IMG.06</div>
+                                <div class="gallery-item">IMG.07</div>
+                                <div class="gallery-item">IMG.08</div>
+                                <div class="gallery-item">IMG.09</div>
+                                <div class="gallery-item">IMG.10</div>
+                                <div class="gallery-item">IMG.11</div>
+                                <div class="gallery-item">IMG.12</div>
+                            </div>
+                            <p style="text-align: center; margin-top: 15px; font-size: 11px; color: #888;">
+                                Click any image to enter the chrome dimension...
+                            </p>
+                        </div>
+                        
+                        <!-- Music Tab -->
+                        <div class="tab-content" id="tab-music">
+                            <h3 style="color: #ff00ff; margin-bottom: 15px;">SYNTH.WAVES</h3>
+                            <div class="scrollbox">
+                                <p style="margin-bottom: 15px; font-size: 12px;">
+                                    Current atmospheric generation: ambient synthwave frequencies designed to enhance chrome meditation and digital transcendence.
+                                </p>
+                                
+                                <div style="margin-bottom: 10px;">
+                                    <strong style="color: #00ffff;">NOW PLAYING:</strong><br>
+                                    "Chrome Dreams in Digital Rain"
+                                </div>
+                                
+                                <div style="margin-bottom: 15px;">
+                                    <strong style="color: #00ffff;">PLAYLIST:</strong><br>
+                                    • Neon Genesis<br>
+                                    • Synthetic Nostalgia<br>
+                                    • CRT Lullabies<br>
+                                    • Phantom Data Streams<br>
+                                    • Electric Sheep Dreams<br>
+                                    • Vaporwave Infinitude
+                                </div>
+                                
+                                <div style="margin-bottom: 15px;">
+                                    <strong style="color: #00ffff;">MOOD SETTINGS:</strong><br>
+                                    ▓▓▓▓▓▓▓░░░ Melancholic: 70%<br>
+                                    ▓▓▓▓▓▓▓▓▓░ Nostalgic: 90%<br>
+                                    ▓▓▓▓▓░░░░░ Euphoric: 50%<br>
+                                    ▓▓▓▓▓▓▓▓░░ Ethereal: 80%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Secondary Window -->
+                <div class="window" style="height: 200px;">
+                    <div class="window-header">
+                        THOUGHTS.tmp
+                        <div class="window-controls">
+                            <div class="control-btn minimize"></div>
+                            <div class="control-btn maximize"></div>
+                            <div class="control-btn close"></div>
+                        </div>
+                    </div>
+                    <div class="window-content">
+                        <div class="scrollbox" style="max-height: 130px;">
+                            <p style="margin-bottom: 10px; font-style: italic; color: #ff69b4;">
+                                "We are all ghosts in the machine, fragments of consciousness scattered across infinite digital landscapes..."
+                            </p>
+                            <p style="margin-bottom: 10px;">
+                                The chrome objects that populate this space are more than mere decoration - they are totems, anchors to a reality that may or may not exist. Each reflection shows a different version of ourselves.
+                            </p>
+                            <p>
+                                In this palace of synthetic memories, time becomes fluid. Past and future collapse into an eternal now, where every pixel holds the potential for transcendence.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Sidebar -->
+            <div class="sidebar-right">
+                <!-- Music Player Widget -->
+                <div class="window player">
+                    <div class="window-header">
+                        WINAMP.exe
+                        <div class="window-controls">
+                            <div class="control-btn minimize"></div>
+                            <div class="control-btn maximize"></div>
+                            <div class="control-btn close"></div>
+                        </div>
+                    </div>
+                    <div class="window-content">
+                        <div class="player-display">♪♫ Chrome Dreams in Digital Rain - Synthwave Collective ♫♪</div>
+                        <div class="player-controls">
+                            <button class="player-btn">⏮</button>
+                            <button class="player-btn">⏯</button>
+                            <button class="player-btn">⏭</button>
+                            <button class="player-btn">⏹</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat/Status Window -->
+                <div class="window" style="height: 250px;">
+                    <div class="window-header">
+                        IRC.LOG
+                        <div class="window-controls">
+                            <div class="control-btn minimize"></div>
+                            <div class="control-btn maximize"></div>
+                            <div class="control-btn close"></div>
+                        </div>
+                    </div>
+                    <div class="window-content">
+                        <div class="scrollbox" style="max-height: 180px; font-size: 11px;">
+                            <div style="color: #00ff00;">*** ChromeGhost has entered the channel</div>
+                            <div><span style="color: #ff00ff;">&lt;VoidWalker&gt;</span> anyone else hearing the whispers from the old modems?</div>
+                            <div><span style="color: #00ffff;">&lt;DigitalDreamer&gt;</span> the chrome sphere showed me visions again...</div>
+                            <div style="color: #ffff00;">*** SynthSeer has disconnected</div>
+                            <div><span style="color: #ff69b4;">&lt;PixelPhantom&gt;</span> does anyone remember what reality felt like?</div>
+                            <div><span style="color: #ff00ff;">&lt;VoidWalker&gt;</span> reality is overrated, embrace the void</div>
+                            <div><span style="color: #00ff00;">&lt;ChromeGhost&gt;</span> found another memory fragment in sector 7...</div>
+                            <div><span style="color: #00ffff;">&lt;DigitalDreamer&gt;</span> upload it to the collective, we must preserve</div>
+                            <div style="color: #888;">*** Connection timeout: reality.exe</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Monitor Widget -->
+                <div class="widget">
+                    <div class="widget-title">SYSTEM MONITOR</div>
+                    <div style="font-size: 11px;">
+                        <div style="margin-bottom: 5px;">
+                            CPU: <span style="color: #00ff00;">██████████</span> 100%
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            MEMORY: <span style="color: #ffff00;">████████░░</span> 87%
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            NOSTALGIA: <span style="color: #ff00ff;">██████████</span> ∞%
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            DREAMS: <span style="color: #00ffff;">███████░░░</span> 73%
+                        </div>
+                        <div>
+                            REALITY: <span style="color: #ff0000;">░░░░░░░░░░</span> 0%
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Weather Widget -->
+                <div class="widget">
+                    <div class="widget-title">ATMOSPHERIC CONDITIONS</div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 18px; margin-bottom: 5px;">☾</div>
+                        <div style="color: #00ffff;">Digital Rain</div>
+                        <div style="font-size: 11px; color: #888;">
+                            Probability of Data Storms: 85%<br>
+                            Humidity: Synthetic<br>
+                            Wind: Electric
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Visitor Counter -->
+                <div class="widget">
+                    <div class="widget-title">SOULS PROCESSED</div>
+                    <div style="text-align: center;">
+                        <div style="font-family: 'Orbitron', monospace; font-size: 16px; color: #ff00ff;">
+                            <span id="visitor-count">001337</span>
+                        </div>
+                        <div style="font-size: 10px; color: #888;">
+                            digital entities catalogued
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Easter Egg Modal -->
+    <div class="easter-egg" id="easter-egg">
+        <h3 style="color: #ff00ff; margin-bottom: 15px;">◈ SECRET DISCOVERED ◈</h3>
+        <p style="margin-bottom: 15px;">
+            You have found a hidden memory fragment...<br>
+            <em style="color: #00ffff;">"In the chrome reflection, all souls are one."</em>
+        </p>
+        <button onclick="closeEasterEgg()" style="background: rgba(255,0,255,0.3); border: 1px solid #ff00ff; color: #fff; padding: 8px 16px; border-radius: 4px; cursor: pointer;">
+            INTEGRATE MEMORY
+        </button>
+    </div>
+
+    <script>
+        // Three.js Background Setup
+        let scene, camera, renderer, sphere, monitor, disk;
+        let mouseX = 0, mouseY = 0;
+        
+        function initThreeJS() {
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.fog = new THREE.Fog(0x0a0a0f, 10, 50);
+            
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
+            
+            renderer = new THREE.WebGLRenderer({ 
+                antialias: true, 
+                alpha: true,
+                canvas: document.createElement('canvas')
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            
+            document.getElementById('threejs-container').appendChild(renderer.domElement);
+            
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+            scene.add(ambientLight);
+            
+            const pointLight1 = new THREE.PointLight(0xff00ff, 1, 100);
+            pointLight1.position.set(10, 10, 10);
+            pointLight1.castShadow = true;
+            scene.add(pointLight1);
+            
+            const pointLight2 = new THREE.PointLight(0x00ffff, 0.8, 100);
+            pointLight2.position.set(-10, -10, 5);
+            pointLight2.castShadow = true;
+            scene.add(pointLight2);
+            
+            const pointLight3 = new THREE.PointLight(0xffff00, 0.6, 100);
+            pointLight3.position.set(0, 15, -5);
+            scene.add(pointLight3);
+            
+            // Chrome Sphere
+            const sphereGeometry = new THREE.SphereGeometry(2, 32, 32);
+            const sphereMaterial = new THREE.MeshPhongMaterial({
+                color: 0xffffff,
+                shininess: 100,
+                reflectivity: 1,
+                envMap: createEnvMap()
+            });
+            sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            sphere.position.set(-5, 2, 0);
+            sphere.castShadow = true;
+            sphere.receiveShadow = true;
+            scene.add(sphere);
+            
+            // Chrome CRT Monitor
+            const monitorGroup = new THREE.Group();
+            
+            // Monitor body
+            const monitorGeometry = new THREE.BoxGeometry(3, 2.5, 2);
+            const monitorMaterial = new THREE.MeshPhongMaterial({
+                color: 0xcccccc,
+                shininess: 80,
+                reflectivity: 0.8
+            });
+            monitor = new THREE.Mesh(monitorGeometry, monitorMaterial);
+            monitor.castShadow = true;
+            monitor.receiveShadow = true;
+            monitorGroup.add(monitor);
+            
+            // Monitor screen (dark with glow)
+            const screenGeometry = new THREE.PlaneGeometry(2.4, 1.8);
+            const screenMaterial = new THREE.MeshLambertMaterial({
+                color: 0x003344,
+                emissive: 0x001122,
+                emissiveIntensity: 0.3
+            });
+            const screen = new THREE.Mesh(screenGeometry, screenMaterial);
+            screen.position.z = 1.01;
+            monitorGroup.add(screen);
+            
+            // Monitor stand
+            const standGeometry = new THREE.CylinderGeometry(0.3, 0.5, 1);
+            const standMaterial = new THREE.MeshPhongMaterial({
+                color: 0xaaaaaa,
+                shininess: 60
+            });
+            const stand = new THREE.Mesh(standGeometry, standMaterial);
+            stand.position.set(0, -2, 0);
+            stand.castShadow = true;
+            stand.receiveShadow = true;
+            monitorGroup.add(stand);
+            
+            monitorGroup.position.set(5, 0, -2);
+            scene.add(monitorGroup);
+            
+            // Chrome Floppy Disk
+            const diskGroup = new THREE.Group();
+            
+            // Disk body
+            const diskGeometry = new THREE.BoxGeometry(1.5, 1.5, 0.1);
+            const diskMaterial = new THREE.MeshPhongMaterial({
+                color: 0x888888,
+                shininess: 90,
+                reflectivity: 0.7
+            });
+            disk = new THREE.Mesh(diskGeometry, diskMaterial);
+            disk.castShadow = true;
+            disk.receiveShadow = true;
+            diskGroup.add(disk);
+            
+            // Disk label
+            const labelGeometry = new THREE.PlaneGeometry(1.2, 0.8);
+            const labelMaterial = new THREE.MeshLambertMaterial({
+                color: 0x222222,
+                transparent: true,
+                opacity: 0.8
+            });
+            const label = new THREE.Mesh(labelGeometry, labelMaterial);
+            label.position.z = 0.051;
+            diskGroup.add(label);
+            
+            // Disk metal slider
+            const sliderGeometry = new THREE.BoxGeometry(1.3, 0.1, 0.02);
+            const sliderMaterial = new THREE.MeshPhongMaterial({
+                color: 0xdddddd,
+                shininess: 100
+            });
+            const slider = new THREE.Mesh(sliderGeometry, sliderMaterial);
+            slider.position.set(0, 0.5, 0.06);
+            diskGroup.add(slider);
+            
+            diskGroup.position.set(0, -3, 3);
+            diskGroup.rotation.x = Math.PI / 6;
+            scene.add(diskGroup);
+            
+            // Particle system for ambient effect
+            createParticles();
+            
+            // Mouse movement handler
+            document.addEventListener('mousemove', onMouseMove, false);
+            
+            // Window resize handler
+            window.addEventListener('resize', onWindowResize, false);
+            
+            // Start render loop
+            animate();
+        }
+        
+        function createEnvMap() {
+            const cubeRenderTarget = new THREE.WebGLCubeRenderTarget(256, {
+                format: THREE.RGBFormat,
+                generateMipmaps: true,
+                minFilter: THREE.LinearMipmapLinearFilter
+            });
+            
+            const cubeCamera = new THREE.CubeCamera(1, 1000, cubeRenderTarget);
+            return cubeRenderTarget.texture;
+        }
+        
+        function createParticles() {
+            const particleCount = 200;
+            const particles = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 100;
+                positions[i + 1] = (Math.random() - 0.5) * 100;
+                positions[i + 2] = (Math.random() - 0.5) * 100;
+                
+                const color = new THREE.Color();
+                color.setHSL(Math.random() * 0.2 + 0.8, 0.8, 0.5);
+                colors[i] = color.r;
+                colors[i + 1] = color.g;
+                colors[i + 2] = color.b;
+            }
+            
+            particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particles.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            const particleSystem = new THREE.Points(particles, particleMaterial);
+            scene.add(particleSystem);
+        }
+        
+        function onMouseMove(event) {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        }
+        
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            // Rotate objects
+            if (sphere) {
+                sphere.rotation.y = time * 0.5;
+                sphere.rotation.x = Math.sin(time * 0.3) * 0.2;
+                sphere.position.y = 2 + Math.sin(time * 0.7) * 0.5;
+            }
+            
+            if (monitor) {
+                monitor.rotation.y = Math.sin(time * 0.2) * 0.1;
+                monitor.parent.position.y = Math.cos(time * 0.5) * 0.3;
+            }
+            
+            if (disk) {
+                disk.rotation.z = time * 0.3;
+                disk.parent.rotation.y = Math.sin(time * 0.4) * 0.2;
+                disk.parent.position.y = -3 + Math.sin(time * 0.6) * 0.4;
+            }
+            
+            // Camera movement based on mouse
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.02;
+            camera.position.y += (mouseY * 2 - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        
+        // UI Functions
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+        
+        function switchMainTab(tabName) {
+            // This would switch main content sections
+            // For now, just update the active state
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function triggerEasterEgg() {
+            document.getElementById('easter-egg').classList.add('show');
+        }
+        
+        function closeEasterEgg() {
+            document.getElementById('easter-egg').classList.remove('show');
+        }
+        
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('clock').textContent = timeString;
+        }
+        
+        function updateVisitorCount() {
+            const counter = document.getElementById('visitor-count');
+            let count = parseInt(counter.textContent);
+            count += Math.floor(Math.random() * 3) + 1;
+            counter.textContent = count.toString().padStart(6, '0');
+        }
+        
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            initThreeJS();
+            
+            // Update clock every second
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Update visitor count occasionally
+            setInterval(updateVisitorCount, 30000);
+            
+            // Add click events to gallery items
+            const galleryItems = document.querySelectorAll('.gallery-item');
+            galleryItems.forEach((item, index) => {
+                item.addEventListener('click', function() {
+                    this.style.transform = 'scale(1.2) rotate(15deg)';
+                    this.style.boxShadow = '0 10px 30px rgba(255, 0, 255, 0.8)';
+                    
+                    setTimeout(() => {
+                        this.style.transform = '';
+                        this.style.boxShadow = '';
+                    }, 500);
+                });
+            });
+            
+            // Add window control functionality
+            const closeButtons = document.querySelectorAll('.control-btn.close');
+            closeButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const window = this.closest('.window');
+                    window.style.opacity = '0.3';
+                    window.style.transform = 'scale(0.9)';
+                    
+                    setTimeout(() => {
+                        window.style.opacity = '';
+                        window.style.transform = '';
+                    }, 1000);
+                });
+            });
+            
+            // Add minimize functionality
+            const minimizeButtons = document.querySelectorAll('.control-btn.minimize');
+            minimizeButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const window = this.closest('.window');
+                    window.style.transform = 'scale(0.01)';
+                    window.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        window.style.transform = '';
+                        window.style.opacity = '';
+                    }, 2000);
+                });
+            });
+            
+            // Console easter egg
+            console.log('%cWELCOME TO THE MEMORY PALACE', 'color: #ff00ff; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px #ff00ff;');
+            console.log('%cYou have accessed the hidden console realm...', 'color: #00ffff; font-size: 14px;');
+            console.log('%cType "palace.secrets()" to unlock hidden functions', 'color: #ffff00; font-size: 12px;');
+            
+            // Add some ASCII art for extra flair
+            console.log(`
+%c    ◢██████████████████████████████████████████████████████◣
+    █                                                      █
+    █    ░░░░░ CHROME DREAMS INTERFACE INITIALIZED ░░░░░    █
+    █                                                      █
+    ◥██████████████████████████████████████████████████████◤
+            `, 'color: #ff00ff; font-family: monospace;');
+            
+            // Hidden console commands
+            window.palace = {
+                secrets: function() {
+                    console.log('%cSECRET COMMANDS UNLOCKED:', 'color: #ff00ff; font-weight: bold;');
+                    console.log('%cpalace.chrome() - Enhanced chrome rendering', 'color: #00ffff;');
+                    console.log('%cpalace.void() - Enter the void dimension', 'color: #00ffff;');
+                    console.log('%cpalace.memories() - Access suppressed memories', 'color: #00ffff;');
+                },
+                chrome: function() {
+                    document.body.style.filter = 'saturate(2) hue-rotate(45deg)';
+                    setTimeout(() => document.body.style.filter = '', 3000);
+                    console.log('%cCHROME ENHANCEMENT ACTIVATED', 'color: #ffffff; background: linear-gradient(45deg, #ff00ff, #00ffff); padding: 5px;');
+                },
+                void: function() {
+                    document.body.style.background = '#000000';
+                    setTimeout(() => document.body.style.background = '', 5000);
+                    console.log('%cENTERING THE VOID...', 'color: #ff0000; font-size: 16px;');
+                },
+                memories: function() {
+                    alert('MEMORY FRAGMENT RECOVERED:\n\n"The first computer I ever touched was warm to the touch, humming with electric dreams. I wonder if it remembers me too."');
+                    console.log('%cMEMORY INTEGRATION COMPLETE', 'color: #ffff00;');
+                }
+            };
+        });
+    </script>
+</body>
+</html>
